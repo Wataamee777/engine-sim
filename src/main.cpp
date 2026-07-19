@@ -10,6 +10,16 @@
 #include <windows.h>
 #endif
 
+namespace {
+ysContextObject::DeviceAPI getDefaultDeviceApi() {
+#ifdef _WIN32
+    return ysContextObject::DeviceAPI::DirectX11;
+#else
+    return ysContextObject::DeviceAPI::OpenGL4_0;
+#endif
+}
+}
+
 int main(int argc, char *argv[]) {
     (void)argc;
     (void)argv;
@@ -22,7 +32,7 @@ int main(int argc, char *argv[]) {
 #endif
 
     EngineSimApplication application;
-    application.initialize(nativeInstance, ysContextObject::DeviceAPI::DirectX11);
+    application.initialize(nativeInstance, getDefaultDeviceApi());
     application.run();
     application.destroy();
 

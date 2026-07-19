@@ -55,7 +55,7 @@ The RPM hold feature will hold the engine at a specific RPM and also measure the
 I wrote this to demo in a [YouTube video](https://youtu.be/RKT-sKtR970), not as a real product. If you would like it to become a usable product please reach out to me or join my Discord (link can be found in the description of the aforementioned YouTube video). I use this codebase for my own purposes and so it might change frequently and without warning.
 
 ## How do I build it? (Ignore this section if you're not a developer!)
-**Note: the CMake project is configured for Windows, macOS, and Linux. Discord Rich Presence is enabled by default only on Windows because the repository bundles a Windows `discord-rpc.lib`. Pass `-DDISCORD_ENABLED=OFF` on non-Windows platforms or whenever Discord integration is not needed.**
+**Note: the CMake project is configured for Windows, macOS, and Linux. The application uses DirectX 11 on Windows and OpenGL 4.0 on macOS/Linux. Discord Rich Presence is enabled by default only on Windows because the repository bundles a Windows `discord-rpc.lib`. Pass `-DDISCORD_ENABLED=OFF` on non-Windows platforms or whenever Discord integration is not needed.**
 
 ### Step 1 - Clone the repository
 ```git clone --recurse-submodules https://github.com/ange-yaghi/engine-sim```
