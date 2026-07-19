@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 
 option(DTV "Enable video output" OFF)
 option(PIRANHA_ENABLED "Enable scripting input" ON)
-option(DISCORD_ENABLED "Enable Discord Rich Presence" ON)
+option(DISCORD_ENABLED "Enable Discord Rich Presence" ${WIN32})
 
 if (DTV)
     add_compile_definitions(ATG_ENGINE_SIM_VIDEO_CAPTURE)
@@ -27,6 +27,9 @@ set(CMAKE_CXX_STANDARD 17)
 # ========================================================
 # GTEST
 
+include(CTest)
+
+if (BUILD_TESTING)
 include(FetchContent)
 FetchContent_Declare(
     googletest
@@ -41,6 +44,7 @@ set_property(TARGET gmock PROPERTY FOLDER "gtest")
 set_property(TARGET gmock_main PROPERTY FOLDER "gtest")
 set_property(TARGET gtest PROPERTY FOLDER "gtest")
 set_property(TARGET gtest_main PROPERTY FOLDER "gtest")
+endif ()
 
 # ========================================================
 
@@ -203,7 +207,12 @@ if (DISCORD_ENABLED)
     )
 endif (DISCORD_ENABLED)
 
-add_executable(engine-sim-app WIN32
+set(ENGINE_SIM_APP_TYPE)
+if (WIN32)
+    set(ENGINE_SIM_APP_TYPE WIN32)
+endif ()
+
+add_executable(engine-sim-app ${ENGINE_SIM_APP_TYPE}
     # Source files
     src/main.cpp
     src/engine_sim_application.cpp
@@ -289,11 +298,15 @@ if (PIRANHA_ENABLED)
 endif (PIRANHA_ENABLED)
 
 if (DISCORD_ENABLED)
-    add_library(discord-rpc STATIC IMPORTED)
-    set_property(TARGET discord-rpc PROPERTY IMPORTED_LOCATION ${PROJECT_SOURCE_DIR}/dependencies/discord/lib/discord-rpc.lib)
-    target_link_libraries(engine-sim-app
-    	discord
-	discord-rpc)
+    if (WIN32)
+        add_library(discord-rpc STATIC IMPORTED)
+        set_property(TARGET discord-rpc PROPERTY IMPORTED_LOCATION ${PROJECT_SOURCE_DIR}/dependencies/discord/lib/discord-rpc.lib)
+        target_link_libraries(engine-sim-app
+            discord
+            discord-rpc)
+    else ()
+        message(FATAL_ERROR "DISCORD_ENABLED requires the bundled Windows discord-rpc.lib; disable it on non-Windows platforms with -DDISCORD_ENABLED=OFF.")
+    endif ()
 endif (DISCORD_ENABLED)
 
 target_include_directories(engine-sim-app
@@ -303,8 +316,7 @@ add_subdirectory(dependencies)
 
 # GTEST
 
-enable_testing()
-
+if (BUILD_TESTING)
 add_executable(engine-sim-test
     # Source files
     test/gas_system_tests.cpp
@@ -319,3 +331,4 @@ target_link_libraries(engine-sim-test
 
 include(GoogleTest)
 gtest_discover_tests(engine-sim-test)
+endif ()
