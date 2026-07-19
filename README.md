@@ -55,7 +55,7 @@ The RPM hold feature will hold the engine at a specific RPM and also measure the
 I wrote this to demo in a [YouTube video](https://youtu.be/RKT-sKtR970), not as a real product. If you would like it to become a usable product please reach out to me or join my Discord (link can be found in the description of the aforementioned YouTube video). I use this codebase for my own purposes and so it might change frequently and without warning.
 
 ## How do I build it? (Ignore this section if you're not a developer!)
-**Note: this project currently only builds on Windows!**
+**Note: the CMake project is configured for Windows, macOS, and Linux. The application uses DirectX 11 on Windows and OpenGL 4.0 on macOS/Linux. Discord Rich Presence is enabled by default only on Windows because the repository bundles a Windows `discord-rpc.lib`. Pass `-DDISCORD_ENABLED=OFF` on non-Windows platforms or whenever Discord integration is not needed.**
 
 ### Step 1 - Clone the repository
 ```git clone --recurse-submodules https://github.com/ange-yaghi/engine-sim```
@@ -81,7 +81,7 @@ cmake ..
 cmake --build .
 ```
 
-If these steps are successful, a Visual Studio solution will be generated in ```build```. You can open this project with Visual Studio and then run the ```engine-sim-app``` project. If you encounter an error telling you that you're missing DLLs, you will have to copy those DLLs to your EXE's directory.
+On Windows, CMake will generate a Visual Studio solution when you use a Visual Studio generator; open it and run the `engine-sim-app` project. On macOS and Linux, use your preferred CMake generator, install the same dependencies with your platform package manager, and run the generated `engine-sim-app` executable from the build tree. If Windows reports missing DLLs, copy the required DLLs to the executable directory.
 
 ## Patreon Supporters
 
