@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+set -e
+
+APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+exec /usr/local/sdkman/candidates/gradle/current/bin/gradle -p "$APP_HOME" "$@"

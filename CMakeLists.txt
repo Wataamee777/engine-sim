@@ -2,7 +2,10 @@ cmake_minimum_required(VERSION 3.10)
 
 option(DTV "Enable video output" OFF)
 option(PIRANHA_ENABLED "Enable scripting input" ON)
-option(DISCORD_ENABLED "Enable Discord Rich Presence" ${WIN32})
+option(DISCORD_ENABLED "Enable Discord Rich Presence" ON)
+option(ENGINE_SIM_ANDROID "Build for Android" OFF)
+option(ENGINE_SIM_USE_OPENGL_ES "Prefer OpenGL ES on Android" ON)
+option(ENGINE_SIM_USE_VULKAN "Prefer Vulkan on Android" OFF)
 
 if (DTV)
     add_compile_definitions(ATG_ENGINE_SIM_VIDEO_CAPTURE)
@@ -47,6 +50,16 @@ set_property(TARGET gtest_main PROPERTY FOLDER "gtest")
 endif ()
 
 # ========================================================
+
+if (ENGINE_SIM_ANDROID)
+    message(STATUS "Building engine-sim for Android")
+    add_definitions(-D__ANDROID__)
+    if (ENGINE_SIM_USE_VULKAN)
+        add_definitions(-DENGINE_SIM_USE_VULKAN)
+    elseif (ENGINE_SIM_USE_OPENGL_ES)
+        add_definitions(-DENGINE_SIM_USE_OPENGL_ES)
+    endif ()
+endif ()
 
 add_library(engine-sim STATIC
     # Source files
@@ -207,12 +220,43 @@ if (DISCORD_ENABLED)
     )
 endif (DISCORD_ENABLED)
 
-set(ENGINE_SIM_APP_TYPE)
-if (WIN32)
-    set(ENGINE_SIM_APP_TYPE WIN32)
-endif ()
-
-add_executable(engine-sim-app ${ENGINE_SIM_APP_TYPE}
+if (ENGINE_SIM_ANDROID)
+    add_library(engine-sim-app SHARED
+        src/main.cpp
+        src/engine_sim_application.cpp
+        src/geometry_generator.cpp
+        src/simulation_object.cpp
+        src/piston_object.cpp
+        src/connecting_rod_object.cpp
+        src/ui_element.cpp
+        src/ui_manager.cpp
+        src/cylinder_pressure_gauge.cpp
+        src/ui_math.cpp
+        src/gauge.cpp
+        src/crankshaft_object.cpp
+        src/cylinder_bank_object.cpp
+        src/cylinder_head_object.cpp
+        src/ui_button.cpp
+        src/ui_utilities.cpp
+        src/combustion_chamber_object.cpp
+        src/oscilloscope.cpp
+        src/shaders.cpp
+        src/engine_view.cpp
+        src/right_gauge_cluster.cpp
+        src/cylinder_temperature_gauge.cpp
+        src/labeled_gauge.cpp
+        src/throttle_display.cpp
+        src/afr_cluster.cpp
+        src/fuel_cluster.cpp
+        src/oscilloscope_cluster.cpp
+        src/performance_cluster.cpp
+        src/firing_order_display.cpp
+        src/load_simulation_cluster.cpp
+        src/mixer_cluster.cpp
+        src/info_cluster.cpp
+    )
+else ()
+    add_executable(engine-sim-app WIN32
     # Source files
     src/main.cpp
     src/engine_sim_application.cpp
@@ -281,7 +325,8 @@ add_executable(engine-sim-app ${ENGINE_SIM_APP_TYPE}
     include/load_simulation_cluster.h
     include/mixer_cluster.h
     include/info_cluster.h
-)
+    )
+endif ()
 
 target_link_libraries(engine-sim-app
     engine-sim

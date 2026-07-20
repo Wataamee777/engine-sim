@@ -1,0 +1,5 @@
+if(EXISTS "/workspaces/engine-sim/build-android/engine-sim-test[1]_tests.cmake")
+  include("/workspaces/engine-sim/build-android/engine-sim-test[1]_tests.cmake")
+else()
+  add_test(engine-sim-test_NOT_BUILT engine-sim-test_NOT_BUILT)
+endif()

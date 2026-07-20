@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application' version '8.5.1'
+}
+
+android {
+    namespace 'com.example.enginesim'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.example.enginesim'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared'
+                cppFlags '-std=c++17'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    ndkVersion '26.1.10909125'
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}

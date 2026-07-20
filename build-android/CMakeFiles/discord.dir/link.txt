@@ -1,0 +1,2 @@
+/usr/bin/ar qc libdiscord.a CMakeFiles/discord.dir/dependencies/discord/Discord.cpp.o
+/usr/bin/ranlib libdiscord.a
